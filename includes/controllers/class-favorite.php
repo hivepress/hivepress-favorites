@@ -31,11 +31,12 @@ final class Favorite extends Controller {
 			[
 				'routes' => [
 					'listing_favorite_action' => [
-						'base'   => 'listing_resource',
-						'path'   => '/favorite',
-						'method' => 'POST',
-						'action' => [ $this, 'favorite_listing' ],
-						'rest'   => true,
+						'base'     => 'listing_resource',
+						'path'     => '/favorite',
+						'method'   => 'POST',
+						'action'   => [ $this, 'favorite_listing' ],
+						'throttle' => 50,
+						'rest'     => true,
 					],
 
 					'listings_favorite_page'  => [
