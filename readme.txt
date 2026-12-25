@@ -1,10 +1,10 @@
 === HivePress Favorites ===
 Contributors: hivepress
 Tags: hivepress, favorites, directory, listings, classifieds
-Requires at least: 5.0
-Tested up to: 6.8
+Requires at least: 5.7
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.2
+Stable tag: 1.3.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -14,7 +14,7 @@ Allow users to keep a list of favorite listings.
 
 HivePress Favorites is an extension for [HivePress](https://wordpress.org/plugins/hivepress/) plugin. It allows users to keep a list of favorite listings.
 
-[Demo](https://listinghive.hivepress.io/) | [Docs](https://help.hivepress.io/) | [Support](https://community.hivepress.io/)
+[Demo](https://listinghive.hivepress.io/) | [Docs](https://docs.hivepress.io/extensions/favorites/) | [Support](https://community.hivepress.io/)
 
 == Changelog ==
 

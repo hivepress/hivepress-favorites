@@ -2,9 +2,13 @@
 /**
  * Plugin Name: HivePress Favorites
  * Description: Allow users to keep a list of favorite listings.
- * Version: 1.2.2
+ * Requires at least: 5.7
+ * Requires PHP: 7.4
+ * Version: 1.3.0
  * Author: HivePress
  * Author URI: https://hivepress.io/
+ * License: GPLv3
+ * License URI: https://www.gnu.org/licenses/gpl-3.0.html
  * Text Domain: hivepress-favorites
  * Domain Path: /languages/
  *
