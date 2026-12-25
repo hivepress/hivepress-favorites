@@ -26,14 +26,21 @@ final class Favorite extends Component {
 	 */
 	public function __construct( $args = [] ) {
 
+		// Update favorite counts.
+		add_action( 'hivepress/v1/components/favorite/update_counts', [ $this, 'update_favorite_counts' ] );
+
+		// Schedule favorite count update.
+		add_action( 'add_option_hp_listing_display_favorite_count', [ $this, 'schedule_favorite_count_update' ], 10, 2 );
+		add_action( 'update_option_hp_listing_display_favorite_count', [ $this, 'schedule_favorite_count_update' ], 10, 2 );
+
 		if ( get_option( 'hp_listing_display_favorite_count' ) ) {
 
 			// Add listing attributes.
 			add_filter( 'hivepress/v1/models/listing/attributes', [ $this, 'add_listing_attributes' ] );
 
 			// Update favorite count.
-			add_action( 'hivepress/v1/models/favorite/create', [ $this, 'update_favorite_count' ], 10, 2 );
-			add_action( 'hivepress/v1/models/favorite/delete', [ $this, 'update_favorite_count' ], 10, 2 );
+			add_action( 'hivepress/v1/models/favorite/create', [ $this, 'update_favorite' ], 10, 2 );
+			add_action( 'hivepress/v1/models/favorite/delete', [ $this, 'update_favorite' ], 10, 2 );
 		}
 
 		// Delete favorites.
@@ -53,6 +60,71 @@ final class Favorite extends Component {
 		}
 
 		parent::__construct( $args );
+	}
+
+	/**
+	 * Updates favorite count.
+	 *
+	 * @param object $listing Listing object.
+	 * @param array  $excluded_ids Excluded favorite IDs.
+	 */
+	protected function update_favorite_count( $listing, $excluded_ids = [] ) {
+
+		// Get favorite count.
+		$favorite_count = Models\Favorite::query()->filter(
+			[
+				'listing'    => $listing->get_id(),
+				'id__not_in' => $excluded_ids,
+			]
+		)->get_count();
+
+		// Check favorite count.
+		if ( (int) $listing->get_favorite_count() === $favorite_count ) {
+			return;
+		}
+
+		// Update favorite count.
+		$listing->set_favorite_count( $favorite_count )->save_favorite_count();
+	}
+
+	/**
+	 * Updates favorite counts.
+	 *
+	 * @param int $batch Batch number.
+	 */
+	public function update_favorite_counts( $batch = 0 ) {
+
+		// Check settings.
+		if ( ! get_option( 'hp_listing_display_favorite_count' ) ) {
+			return;
+		}
+
+		// Get listings.
+		$listings = Models\Listing::query()->limit( 100 )->offset( 100 * $batch )->get()->serialize();
+
+		if ( ! $listings ) {
+			return;
+		}
+
+		// Update favorite counts.
+		foreach ( $listings as $listing ) {
+			$this->update_favorite_count( $listing );
+		}
+
+		// Schedule next batch.
+		hivepress()->scheduler->add_action( 'hivepress/v1/components/favorite/update_counts', [ $batch + 1 ] );
+	}
+
+	/**
+	 * Schedules favorite count update.
+	 *
+	 * @param mixed $old_value Old value.
+	 * @param mixed $value New value.
+	 */
+	public function schedule_favorite_count_update( $old_value, $value ) {
+		if ( $value ) {
+			hivepress()->scheduler->add_action( 'hivepress/v1/components/favorite/update_counts' );
+		}
 	}
 
 	/**
@@ -77,12 +149,12 @@ final class Favorite extends Component {
 	}
 
 	/**
-	 * Updates favorite count.
+	 * Updates favorite.
 	 *
 	 * @param int    $favorite_id Favorite ID.
 	 * @param object $favorite Favorite object.
 	 */
-	public function update_favorite_count( $favorite_id, $favorite ) {
+	public function update_favorite( $favorite_id, $favorite ) {
 
 		// Get listing.
 		$listing = $favorite->get_listing();
@@ -91,16 +163,8 @@ final class Favorite extends Component {
 			return;
 		}
 
-		// Get favorite count.
-		$favorite_count = Models\Favorite::query()->filter(
-			[
-				'listing'    => $listing->get_id(),
-				'id__not_in' => strpos( current_action(), 'delete' ) ? [ $favorite_id ] : [],
-			]
-		)->get_count();
-
 		// Update favorite count.
-		$listing->set_favorite_count( $favorite_count )->save_favorite_count();
+		$this->update_favorite_count( $listing, strpos( current_action(), 'delete' ) ? [ $favorite_id ] : [] );
 	}
 
 	/**
