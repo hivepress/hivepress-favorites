@@ -64,7 +64,7 @@ class Favorite_Toggle extends Toggle {
 			}
 
 			// Add favorite count.
-			if ( get_option( 'hp_listing_display_favorite_count' ) && $listing->get_favorite_count() > 0 ) {
+			if ( get_option( 'hp_listing_display_favorite_count' ) && 'icon' !== $this->view && ! is_null( $listing->get_favorite_count() ) ) {
 				$favorite_count = $listing->get_favorite_count() - (int) $this->active;
 
 				$favorite_counts = [
@@ -74,16 +74,9 @@ class Favorite_Toggle extends Toggle {
 
 				// Set captions.
 				foreach ( $favorite_counts as $index => $count ) {
-					if ( 'icon' === $this->view ) {
-						$this->captions[ $index ] = $count > 0 ? number_format_i18n( $count ) : '';
-					} elseif ( $count > 0 ) {
+					if ( $count > 0 ) {
 						$this->captions[ $index ] .= ' (' . number_format_i18n( $count ) . ')';
 					}
-				}
-
-				// Set view.
-				if ( 'icon' === $this->view ) {
-					$this->view = 'link';
 				}
 			}
 		}
