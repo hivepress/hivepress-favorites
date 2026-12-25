@@ -62,6 +62,22 @@ class Favorite_Toggle extends Toggle {
 			if ( in_array( $listing->get_id(), hivepress()->request->get_context( 'favorite_ids', [] ), true ) ) {
 				$this->active = true;
 			}
+
+			// Add favorite count.
+			if ( get_option( 'hp_listing_display_favorite_count' ) && 'icon' !== $this->view && ! is_null( $listing->get_favorite_count() ) ) {
+				$favorite_count = $listing->get_favorite_count() - (int) $this->active;
+
+				$favorite_counts = [
+					array_key_first( $this->captions ) => $favorite_count,
+					array_key_last( $this->captions )  => $favorite_count + 1,
+				];
+
+				foreach ( $favorite_counts as $index => $count ) {
+					if ( $count > 0 ) {
+						$this->captions[ $index ] .= ' (' . number_format_i18n( $count ) . ')';
+					}
+				}
+			}
 		}
 
 		parent::boot();
