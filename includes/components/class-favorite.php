@@ -26,8 +26,8 @@ final class Favorite extends Component {
 	 */
 	public function __construct( $args = [] ) {
 
-		// Add listing fields.
-		add_filter( 'hivepress/v1/models/listing', [ $this, 'add_listing_fields' ] );
+		// Add listing attributes.
+		add_filter( 'hivepress/v1/models/listing/attributes', [ $this, 'add_listing_attributes' ] );
 
 		// Update favorite count.
 		add_action( 'hivepress/v1/models/favorite/create', [ $this, 'update_favorite_count' ], 10, 2 );
@@ -53,18 +53,24 @@ final class Favorite extends Component {
 	}
 
 	/**
-	 * Adds listing fields.
+	 * Adds listing attributes.
 	 *
-	 * @param array $model Model arguments.
+	 * @param array $attributes Attributes.
 	 * @return array
 	 */
-	public function add_listing_fields( $model ) {
-		$model['fields']['favorite_count'] = [
-			'type'      => 'number',
-			'_external' => true,
+	public function add_listing_attributes( $attributes ) {
+		$attributes['favorite_count'] = [
+			'protected'  => true,
+			'sortable'   => true,
+
+			'edit_field' => [
+				'label'     => esc_html__( 'Favorites', 'hivepress-favorites' ),
+				'type'      => 'number',
+				'min_value' => 0,
+			],
 		];
 
-		return $model;
+		return $attributes;
 	}
 
 	/**
