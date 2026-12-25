@@ -32,8 +32,10 @@ final class Favorite extends Component {
 		// Schedule favorite count update.
 		add_action( 'add_option_hp_listing_display_favorite_count', [ $this, 'schedule_favorite_count_update' ], 10, 2 );
 		add_action( 'update_option_hp_listing_display_favorite_count', [ $this, 'schedule_favorite_count_update' ], 10, 2 );
+		add_action( 'add_option_hp_listing_enable_favorite_sorting', [ $this, 'schedule_favorite_count_update' ], 10, 2 );
+		add_action( 'update_option_hp_listing_enable_favorite_sorting', [ $this, 'schedule_favorite_count_update' ], 10, 2 );
 
-		if ( get_option( 'hp_listing_display_favorite_count' ) ) {
+		if ( get_option( 'hp_listing_display_favorite_count' ) || get_option( 'hp_listing_enable_favorite_sorting' ) ) {
 
 			// Add listing attributes.
 			add_filter( 'hivepress/v1/models/listing/attributes', [ $this, 'add_listing_attributes' ] );
@@ -95,7 +97,7 @@ final class Favorite extends Component {
 	public function update_favorite_counts( $batch = 0 ) {
 
 		// Check settings.
-		if ( ! get_option( 'hp_listing_display_favorite_count' ) ) {
+		if ( ! get_option( 'hp_listing_display_favorite_count' ) && ! get_option( 'hp_listing_enable_favorite_sorting' ) ) {
 			return;
 		}
 
@@ -136,7 +138,7 @@ final class Favorite extends Component {
 	public function add_listing_attributes( $attributes ) {
 		$attributes['favorite_count'] = [
 			'protected'  => true,
-			'sortable'   => true,
+			'sortable'   => (bool) get_option( 'hp_listing_enable_favorite_sorting' ),
 
 			'edit_field' => [
 				'label'     => esc_html__( 'Favorites', 'hivepress-favorites' ),
