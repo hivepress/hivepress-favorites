@@ -7,7 +7,6 @@
 
 namespace HivePress\Components;
 
-use HivePress\Helpers as hp;
 use HivePress\Models;
 
 // Exit if accessed directly.
@@ -27,6 +26,13 @@ final class Favorite extends Component {
 	 */
 	public function __construct( $args = [] ) {
 
+		// Add listing fields.
+		add_filter( 'hivepress/v1/models/listing', [ $this, 'add_listing_fields' ] );
+
+		// Update favorite count.
+		add_action( 'hivepress/v1/models/favorite/create', [ $this, 'update_favorite_count' ], 10, 2 );
+		add_action( 'hivepress/v1/models/favorite/delete', [ $this, 'update_favorite_count' ], 10, 2 );
+
 		// Delete favorites.
 		add_action( 'hivepress/v1/models/user/delete', [ $this, 'delete_favorites' ] );
 
@@ -44,6 +50,48 @@ final class Favorite extends Component {
 		}
 
 		parent::__construct( $args );
+	}
+
+	/**
+	 * Adds listing fields.
+	 *
+	 * @param array $model Model arguments.
+	 * @return array
+	 */
+	public function add_listing_fields( $model ) {
+		$model['fields']['favorite_count'] = [
+			'type'      => 'number',
+			'_external' => true,
+		];
+
+		return $model;
+	}
+
+	/**
+	 * Updates favorite count.
+	 *
+	 * @param int    $favorite_id Favorite ID.
+	 * @param object $favorite Favorite object.
+	 */
+	public function update_favorite_count( $favorite_id, $favorite ) {
+
+		// Get listing.
+		$listing = $favorite->get_listing();
+
+		if ( ! $listing ) {
+			return;
+		}
+
+		// Get favorite count.
+		$favorite_count = Models\Favorite::query()->filter(
+			[
+				'listing'    => $listing->get_id(),
+				'id__not_in' => strpos( current_action(), 'delete' ) ? [ $favorite_id ] : [],
+			]
+		)->get_count();
+
+		// Update favorite count.
+		$listing->set_favorite_count( $favorite_count )->save_favorite_count();
 	}
 
 	/**
