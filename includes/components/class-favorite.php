@@ -128,20 +128,18 @@ final class Favorite extends Component {
 	 * @return array
 	 */
 	public function alter_listing_view_block( $template ) {
-		return hp\merge_trees(
+		return hivepress()->template->merge_blocks(
 			$template,
 			[
-				'blocks' => [
-					'listing_actions_primary' => [
-						'blocks' => [
-							'listing_favorite_toggle' => [
-								'type'       => 'favorite_toggle',
-								'view'       => 'icon',
-								'_order'     => 20,
+				'listing_actions_primary' => [
+					'blocks' => [
+						'listing_favorite_toggle' => [
+							'type'       => 'favorite_toggle',
+							'view'       => 'icon',
+							'_order'     => 20,
 
-								'attributes' => [
-									'class' => [ 'hp-listing__action', 'hp-listing__action--favorite' ],
-								],
+							'attributes' => [
+								'class' => [ 'hp-listing__action', 'hp-listing__action--favorite' ],
 							],
 						],
 					],
@@ -157,19 +155,17 @@ final class Favorite extends Component {
 	 * @return array
 	 */
 	public function alter_listing_view_page( $template ) {
-		return hp\merge_trees(
+		return hivepress()->template->merge_blocks(
 			$template,
 			[
-				'blocks' => [
-					'listing_actions_secondary' => [
-						'blocks' => [
-							'listing_favorite_toggle' => [
-								'type'       => 'favorite_toggle',
-								'_order'     => 20,
+				'listing_actions_secondary' => [
+					'blocks' => [
+						'listing_favorite_toggle' => [
+							'type'       => 'favorite_toggle',
+							'_order'     => 20,
 
-								'attributes' => [
-									'class' => [ 'hp-listing__action', 'hp-listing__action--favorite' ],
-								],
+							'attributes' => [
+								'class' => [ 'hp-listing__action', 'hp-listing__action--favorite' ],
 							],
 						],
 					],
